@@ -95,15 +95,17 @@ function S.PurchaseDialogOpen()
     return StaticPopup_Visible and StaticPopup_Visible("BUYOUT_AUCTION") or false
 end
 
-function S.Send()
+function S.Send(buildPlan, prefix)
     if InCombatLockdown() then return false,"SHOP_COMBAT" end
     if not S.IsAuctionOpen() then return false,"SHOP_OPEN_AH" end
     local api=Auctionator and Auctionator.API and Auctionator.API.v1
     if not api or type(api.MultiSearchAdvanced)~="function" then return false,"SHOP_PROVIDER" end
-    local plan=S.Plan() -- Rebuild on click; never export quantities from a stale window.
+    local plan=(buildPlan or S.Plan)() -- Rebuild on click; never export quantities from a stale window.
+    if plan.error then return false,plan.error end
+    local signature=(prefix or "")..plan.signature
     if #plan.blocked>0 then return false,"SHOP_BLOCKED" end
     if plan.units==0 then return false,"SHOP_NOTHING" end
-    if S.sentSignature==plan.signature then return false,"SHOP_ALREADY_SENT" end
+    if S.sentSignature==signature then return false,"SHOP_ALREADY_SENT" end
     if S.PurchaseDialogOpen() then return false,"SHOP_FINISH_PURCHASE" end
     local terms={}
     for _,row in ipairs(plan.rows) do
@@ -119,6 +121,6 @@ function S.Send()
     end
     local ok=pcall(api.MultiSearchAdvanced,addonName,terms)
     if not ok then return false,"SHOP_FAILED" end
-    S.sentSignature=plan.signature
+    S.sentSignature=signature
     return true,"SHOP_SENT"
 end

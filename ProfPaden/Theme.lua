@@ -62,6 +62,17 @@ function T.Chrome(frame)
     local left=slice(0,.016,.112,.936);left:SetPoint("TOPLEFT",tl,"BOTTOMLEFT");left:SetPoint("BOTTOMLEFT",bl,"TOPLEFT");left:SetWidth(16)
     local right=slice(.984,1,.112,.936);right:SetPoint("TOPRIGHT",tr,"BOTTOMRIGHT");right:SetPoint("BOTTOMRIGHT",br,"TOPRIGHT");right:SetWidth(16)
 end
+function T.ButtonState(b)
+    local enabled=b:IsEnabled();local selected=b.artisanSelected
+    local p=b.artisanPlate;if not p then return end
+    if selected then p:SetBackdropColor(.30,.215,.085,1);p:SetBackdropBorderColor(.85,.67,.32,1)
+    elseif not enabled then p:SetBackdropColor(.085,.085,.085,1);p:SetBackdropBorderColor(.23,.23,.22,1)
+    else p:SetBackdropColor(b.artisanPrimary and .30 or .145,b.artisanPrimary and .215 or .157,b.artisanPrimary and .085 or .169,1);p:SetBackdropBorderColor(.48,.43,.34,1) end
+    local text=b:GetFontString();if text then
+        if selected then text:SetTextColor(1,.85,.52,1) elseif enabled then text:SetTextColor(.953,.910,.816,1) else text:SetTextColor(.46,.45,.42,1) end
+    end
+    local h=b:GetHighlightTexture();if h then h:SetAlpha(enabled and 1 or 0) end
+end
 function T.Button(b,primary)
     if not b then return end
     if b.artisanSkin~=true then
@@ -82,14 +93,15 @@ function T.Button(b,primary)
             if r:GetObjectType()=="Texture" and r~=n and r~=p and r~=h and r~=b.dropdownArrow then r:SetAlpha(0) end
         end
         if T.buttonFont then b:SetNormalFontObject(T.buttonFont);b:SetHighlightFontObject(T.buttonFont);b:SetDisabledFontObject(T.disabledFont) end
-        b:HookScript("OnDisable",function(s)if s.artisanPrimary then s.artisanPlate:SetBackdropColor(.13,.13,.13,1);s.artisanPlate:SetBackdropBorderColor(.4,.38,.34,1) end end)
-        b:HookScript("OnEnable",function(s)if s.artisanPrimary then s.artisanPlate:SetBackdropColor(.36,.25,.085,1);s.artisanPlate:SetBackdropBorderColor(.85,.67,.32,1) end end)
+        b:HookScript("OnDisable",T.ButtonState)
+        b:HookScript("OnEnable",T.ButtonState)
     end
     b.artisanPrimary=primary
     local plate=b.artisanPlate
     plate:SetBackdropColor(primary and .30 or .145,primary and .215 or .157,primary and .085 or .169,1)
     plate:SetBackdropBorderColor(primary and .85 or .48,primary and .67 or .43,primary and .32 or .34,1)
     T.Font(b:GetFontString(),20)
+    T.ButtonState(b)
 end
 function T.Edit(e)
     T.Font(e,18);e:SetTextInsets(9,9,0,0)

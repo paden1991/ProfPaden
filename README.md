@@ -1,14 +1,22 @@
 # ProfPaden
 
-WoW Forever, Interface 16001. Version 0.20.42-rc1 (release candidate).
+WoW Forever, Interface 16001. Version 0.20.44-rc1 (release candidate).
 
 ## Installation
 
 Select Forever in WowUp, choose **Install from URL**, and enter `https://github.com/paden1991/ProfPaden`. The installable release asset ends in `-forever.zip` and contains the ProfPaden and PadenCrates addon folders. Do not use GitHub's automatic source-code archive as an installable package.
 
+## Auctionator price history
+
+A self-contained ProfPaden module records Auctionator observations and shows a compact 14-day graph when buying or selling. It displays daily averages, latest asking price, change and week-over-week movement. PadenMarket is not required. Available historical ranges are labeled; missing days stay blank.
+
+Settings > AddOns > **ProfPaden - Auction history** controls visibility and collapse. History builds as you scan while the addons are enabled.
+
+[Verification and visual references](docs/auction-history-2026-12-09/README.md)
+
 ## Crate and writ companion
 
-The ProfPaden release now includes **PadenCrates 0.2.1-rc1**. It appears separately in WoW's AddOns list and preserves the existing PadenCratesDB settings. If it is already installed, extract/update over that same PadenCrates folder; do not install a second renamed copy.
+The ProfPaden release now includes **PadenCrates 0.5.1-rc1**. It appears separately in WoW's AddOns list and preserves the existing PadenCratesDB settings. If it is already installed, extract/update over that same PadenCrates folder; do not install a second renamed copy.
 
 Enable Auctionator and scan for prices. The **Supplies** tab beside Auctionator's tabs (or `/pcrates shop`) plans the missing items for carried crates and writs, combines shared requirements, deducts bag inventory once, and sends exact quantities to Auctionator for review. Confirm purchases there. Uncached writs use recorded requirements until quest data loads; the writ itself is excluded from materials. Crafting and quest turn-ins remain manual.
 

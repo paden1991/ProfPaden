@@ -99,8 +99,14 @@ function S.Toggle()
             if ok then print(L.SHOP_SENT); window:Hide() end
         end)
         local close=CreateFrame("Button",nil,window,"UIPanelButtonTemplate")
-        close:SetSize(90,26); close:SetPoint("BOTTOMLEFT",18,15); close:SetText(CLOSE)
+        close:SetSize(60,26); close:SetPoint("BOTTOMLEFT",18,15); close:SetText(CLOSE)
         close:SetScript("OnClick",function() window:Hide() end)
+        local honored=CreateFrame("Button",nil,window,"UIPanelButtonTemplate")
+        honored:SetSize(75,26); honored:SetPoint("BOTTOMLEFT",83,15); honored:SetText(L.HONORED_BUTTON)
+        honored:SetScript("OnClick",function() window:Hide(); P.Honored.Toggle() end)
+        local darkmoon=CreateFrame("Button",nil,window,"UIPanelButtonTemplate")
+        darkmoon:SetSize(85,26); darkmoon:SetPoint("BOTTOMLEFT",163,15); darkmoon:SetText(L.DM_BUTTON)
+        darkmoon:SetScript("OnClick",function() window:Hide(); P.Darkmoon.Toggle() end)
         UISpecialFrames[#UISpecialFrames+1]="PadenCratesShoppingFrame"
         window:Hide()
     end
@@ -121,13 +127,14 @@ function S.UpdateLauncher()
     end
     launcher:ClearAllPoints()
     if launcher.isTab then
-        local last=anchor.Tabs[#anchor.Tabs]
+        local last=anchor.Tabs[1]
+        for _,tab in ipairs(anchor.Tabs)do if tab~=launcher then last=tab end end
         -- LibAHTab owns the row used by Auctionator and other auction addons.
         -- Inspect its visible sibling buttons so we also leave room for later tabs.
         local tabs=AuctionatorAHTabsContainer and AuctionatorAHTabsContainer.Tabs
         if tabs and tabs[#tabs] then
             for _,button in ipairs({tabs[#tabs]:GetParent():GetChildren()}) do
-                if button:IsObjectType("Button") and button:IsShown() and button:GetRight() and
+                if button~=launcher and button:IsObjectType("Button") and button:IsShown() and button:GetRight() and
                     button:GetRight()>(last:GetRight() or 0) then last=button end
             end
         end
@@ -144,4 +151,6 @@ function S.OnEvent()
     if not P.db then return end
     S.UpdateLauncher()
     S.Refresh()
+    if P.Honored and P.Honored.Refresh then P.Honored.Refresh() end
+    if P.Darkmoon and P.Darkmoon.Refresh then P.Darkmoon.Refresh() end
 end

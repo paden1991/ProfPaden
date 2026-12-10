@@ -14,6 +14,7 @@ function F.Context()
     -- These IDs are recorded from native interaction events, also covering replacement bag UIs.
     service = service or F.interactionOpen
     return { enabled=P.db and P.db.enabled, autoFill=P.db and P.db.autoFill,
+        autoNotarize=P.db and P.db.autoNotarize,
         combat=InCombatLockdown(), modifier=IsModifierKeyDown(), cursor=GetCursorInfo() ~= nil,
         targeting=SpellIsTargeting(), service=service }
 end
@@ -22,6 +23,10 @@ function F.Plan(bag, slot)
     if type(bag) ~= "number" or bag < 0 or bag > 5 or type(slot) ~= "number" or slot < 1 then return nil end
     local info = C_Container.GetContainerItemInfo(bag, slot)
     if not info then return nil end
+    if info.itemID == P.Notarize.RECEIPT_ID then
+        return P.Notarize.Plan({itemID=info.itemID,isLocked=info.isLocked,bag=bag,slot=slot},
+            P.Notarize.Quote(),F.Context())
+    end
     local entry, result = P.Adapter.Quote(info.itemID, 3)
     return P.Engine.FillPlan(entry, result, {itemID=info.itemID, isLocked=info.isLocked, bag=bag, slot=slot}, F.Context())
 end

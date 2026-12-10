@@ -1,6 +1,6 @@
 local addon, P = ...
 _G.ProfPaden = P
-P.name, P.version = addon, "0.20.42-rc1"
+P.name, P.version = addon, "0.20.44-rc1"
 P.skillChanceModel = 4
 BINDING_HEADER_PROFPADEN="ProfPaden"
 BINDING_NAME_PROFPADEN_TOGGLE="Open Artisan's Field Guide"
@@ -52,6 +52,7 @@ function P:Init()
     self.db.realms[realm]=self.db.realms[realm] or {prices={}}
     self.market=self.db.realms[realm];self.market.prices=self.market.prices or {}
     self.char.recipes=self.char.recipes or {};self.char.checked=self.char.checked or {}
+    if self.ApplyDecemberRecipeCache then self:ApplyDecemberRecipeCache() end
     if self.MigrateFavoritePins then self:MigrateFavoritePins() end
     if self.NPCSources then for id,npc in pairs(self.char.npcLocations or {}) do self.NPCSources[id]=npc end end
     self.selectedProf=self.char.profession or "Alchemy";self.mode="guide";self.tab="Recipes";self.offset=0

@@ -51,11 +51,29 @@ function T.Render(tooltip, entry, quote, ready, expanded)
     else note(tooltip, L.SHIFT) end
 end
 
+function T.RenderNotarize(tooltip, quote, ready)
+    tooltip:AddLine(" ")
+    note(tooltip,L.NOTARIZE_TITLE,.9,.78,.45)
+    if quote.target then
+        note(tooltip,itemName(quote.target),.9,.93,.95)
+        tooltip:AddDoubleLine(L.NOTARIZE_COST,money(quote.target.cost),.65,.7,.75,1,1,1)
+        note(tooltip,ready and L.NOTARIZE_READY or L.NOTARIZE_MANUAL,ready and .35 or .65,ready and 1 or .7,ready and .55 or .75)
+    else
+        note(tooltip,L["NOTARIZE_"..(quote.reason or "prices")],1,.65,.3)
+    end
+end
+
 function T.Init()
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, data)
-        if not P.db.enabled or not data or not P.Catalog[data.id] then return end
+        if not P.db.enabled or not data or (not P.Catalog[data.id] and data.id ~= P.Notarize.RECEIPT_ID) then return end
         local primary = tooltip.GetPrimaryTooltipData and tooltip:GetPrimaryTooltipData()
         if primary and primary.id ~= data.id then return end
+        if data.id == P.Notarize.RECEIPT_ID then
+            local quote = P.Notarize.Quote()
+            local ready = P.Fill.TryArm(tooltip,data.id)
+            T.RenderNotarize(tooltip,quote,ready)
+            return
+        end
         local entry, quote = P.Adapter.Quote(data.id, 3)
         local ready = entry.kind == "crate" and P.Fill.TryArm(tooltip, data.id)
         T.Render(tooltip, entry, quote, ready, IsShiftKeyDown())
