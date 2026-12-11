@@ -1,0 +1,18 @@
+{
+  "version": "0.20.46-rc1",
+  "luaErrors": 0,
+  "missingAPIs": [
+    "C_AuctionHouse.GetItemKeySampleLink",
+    "C_TooltipInfo.GetItemKey"
+  ],
+  "commodity": {
+    "quantity": 15,
+    "totalCopper": 35000,
+    "displayedUnitCopper": 2334,
+    "signal": "HIGH +17%"
+  },
+  "fixturesRestored": true,
+  "enabledAddonsRestored": 6,
+  "fullscreenRestored": false,
+  "liveGame": "not tested"
+}

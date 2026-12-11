@@ -29,7 +29,7 @@ function H:Init()
     self.cacheMarket=realm.." "..faction
     local market="forever:"..tostring(call(GetCurrentRegion) or 0)..":"..realm..":"..faction
     local changed=self.market~=market
-    if changed then self.market=market;self.lastSeen={};self.imported=nil end
+    if changed then self.market=market;self.lastSeen={};self.imported=nil;self.quoteCache=nil;self.buyAuctionID=nil end
     db.markets[market]=db.markets[market] or {};self.items=db.markets[market]
     if changed then self:Prune() end
     return true
@@ -215,15 +215,16 @@ function H:Connect()
         local e=a[system] and a[system].Events and a[system].Events[event]
         if e then events[#events+1]=e;kind[e]=action end
     end
-    add("AH","CommoditySearchResultsReady","commodity");add("AH","ItemSearchResultsReady","item")
     add("Buying","ShowCommodityBuy","buy");add("Buying","ShowItemBuy","buy")
+    add("Buying","ShowItemConfirmation","selected")
     add("FullScan","ScanComplete","replicate")
     local listener={ReceiveEvent=function(_,e,value,info)
-        if kind[e]=="commodity" then H:ObserveCommodity(value)
-        elseif kind[e]=="item" then H:ObserveItem(value)
+        if kind[e]=="selected" then
+            H.buyAuctionID=type(value)=="table" and value.auctionID or nil
+            H.quoteRevision=(H.quoteRevision or 0)+1
         elseif kind[e]=="replicate" then H:CaptureReplicate()
         elseif kind[e]=="buy" then
-            H.buyInfo=nil
+            H.buyInfo=nil;H.buyAuctionID=nil;H.quoteCache=nil
             if type(info)=="table" then
                 H.buyInfo={};for k,v in pairs(info) do H.buyInfo[k]=v end
                 if not info.isCommodity and type(value)=="table" then H.buyInfo.itemKey=value.itemKey end
@@ -234,5 +235,13 @@ function H:Connect()
     if #events>0 and pcall(a.EventBus.Register,a.EventBus,listener,events) then self.listener=listener end
 end
 local f=CreateFrame("Frame");H.events=f
-for _,e in ipairs({"PLAYER_LOGIN","ADDON_LOADED","AUCTION_HOUSE_SHOW","PLAYER_ENTERING_WORLD"}) do f:RegisterEvent(e) end
-f:SetScript("OnEvent",function()if H:Init() then H:Connect();if H.Attach then H:Attach() end end end)
+for _,e in ipairs({"PLAYER_LOGIN","ADDON_LOADED","AUCTION_HOUSE_SHOW","AUCTION_HOUSE_CLOSED","PLAYER_ENTERING_WORLD","COMMODITY_SEARCH_RESULTS_UPDATED","COMMODITY_SEARCH_RESULTS_ADDED","ITEM_SEARCH_RESULTS_UPDATED","ITEM_SEARCH_RESULTS_ADDED"}) do f:RegisterEvent(e) end
+f:SetScript("OnEvent",function(_,event,value)
+    if event=="AUCTION_HOUSE_CLOSED" then H.quoteCache=nil;H.buyInfo=nil;H.buyAuctionID=nil;return end
+    if event:find("SEARCH_RESULTS") then
+        H.quoteRevision=(H.quoteRevision or 0)+1
+        if event:find("COMMODITY") then H:ObserveCommodity(value) else H:ObserveItem(value) end
+        return
+    end
+    if H:Init() then H:Connect();if H.Attach then H:Attach() end end
+end)

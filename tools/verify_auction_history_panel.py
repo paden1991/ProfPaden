@@ -10,7 +10,7 @@ combat=false;function InCombatLockdown()return combat end
 function GetServerTime()return 20000*86400 end
 function date()return '10 Dec' end
 P={AuctionHistory={db={options={}},revision=1},Money=function(_,v)return tostring(v)end}
-H=P.AuctionHistory;function H:Now()return GetServerTime()end
+H=P.AuctionHistory;H.Valid=function(n)return type(n)=='number' and n>0 and n<1e13 end;P.ItemName=function(_,id)return tostring(id)end;function H:Now()return GetServerTime()end
 function H:Key(info)return info and tostring(info.itemID)end
 function H:Model()return {days={},count=0,samples=0,archives=0}end
 local methods={}
@@ -36,11 +36,15 @@ function methods:SetHeight(h)self.h=h end
 function methods:SetWidth(w)self.w=w end
 function methods:GetWidth()return self.w or 520 end
 function methods:GetHeight()return self.h or 300 end
+function methods:GetBottom()return self.bottom or 0 end
+function methods:GetFrameLevel()return self.level or 1 end
+function methods:SetFrameLevel(v)self.level=v end
 function methods:SetText(t)self.text=t end
 function methods:CreateFontString()return CreateFrame()end
 function methods:CreateTexture()return CreateFrame()end
 function methods:CreateLine()return CreateFrame()end
-for _,n in ipairs({'SetBackdrop','SetBackdropColor','SetBackdropBorderColor','SetJustifyH','SetTextColor','SetThickness','SetColorTexture','SetStartPoint','SetEndPoint'})do methods[n]=function()end end
+for _,n in ipairs({'SetWordWrap','SetBackdrop','SetBackdropColor','SetBackdropBorderColor','SetJustifyH','SetTextColor','SetThickness','SetColorTexture','SetStartPoint','SetEndPoint'})do methods[n]=function()end end
+function methods:SetThickness(v)self.thickness=v end
 function CreateFrame(_,name,parent)
  local f=setmetatable({points={},scripts={},children={},parent=parent,shown=true},{__index=methods})
  if parent then parent.children[#parent.children+1]=f end
@@ -60,6 +64,7 @@ function buying(parent,commodity)
  return b
 end
 ''')
+lua.eval('loadstring')((ROOT/'AuctionHistoryBuying.lua').read_text())('ProfPaden',lua.globals().P)
 source=Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/'AuctionHistoryPanel.lua'
 lua.eval('loadstring')(source.read_text(encoding='utf-8-sig'))('ProfPaden',lua.globals().P)
 lua.execute('''
@@ -98,7 +103,27 @@ PadenMarket={db={options={sellingPanel=true}},LayoutSellingPanel=function(self)s
 H:Attach();check('late optional PadenMarket coordinates after panel creation',H.legacyMarket==PadenMarket and PadenMarket.lastEnabled==false)
 check('optional companion saved preference is preserved',PadenMarket.db.options.sellingPanel==true)
 H.db.options.enabled=false;tick();check('disabling history restores optional companion',PadenMarket.lastEnabled==true)
+H.db.options.enabled=true;H.db.options.collapsed=false;s:Hide()
+local native=CreateFrame('Frame',nil,AuctionHouseFrame);AuctionHouseFrame.CommoditiesBuyFrame=native
+native.GetItemID=function()return 456 end;native.BuyDisplay={GetQuantitySelected=function()return 1 end}
+native.ItemList=CreateFrame('Frame',nil,native);native.ItemList:SetPoint('TOPLEFT',native,'TOPLEFT',0,0);native.ItemList:SetPoint('BOTTOMLEFT',native,'BOTTOMLEFT',0,10)
+C_AuctionHouse={HasFullCommoditySearchResults=function()return true end,GetNumCommoditySearchResults=function()return 1 end,GetCommoditySearchResultInfo=function()return {unitPrice=500,quantity=10}end}
+tick();check('standard Buy attaches a compact panel',p.target==native and p:IsVisible() and p.expandedHeight==110)
+check('standard Buy reserves listing space',bottom(native.ItemList)==124)
+check('empty baseline is explicitly labeled',p.signal.text=='LOW HISTORY')
+H.db.options.collapsed=true;tick();check('standard Buy collapse keeps warning',p.h==26 and p.signal.text=='LOW HISTORY')
+H.db.options.enabled=false;tick();check('standard Buy disable restores original anchors',bottom(native.ItemList)==10)
+H.db.options.enabled=true;H.db.options.collapsed=false;tick()
+local graph={first=19987,last=20000,days={{day=19987,price=100,low=100,high=100,n=1},{day=20000,price=200,low=200,high=200,n=1}}}
+H:Draw(graph);local links=0;for _,l in ipairs(p.chart.lines)do if l.shown and l.thickness==2 then links=links+1 end end
+check('missing calendar days are bridged with dashed links',links>1)
+check('connecting points does not fabricate observations',#graph.days==2 and #p.chart.dots==2)
+graph.days[2].archive=true;H:Draw(graph);links=0;for _,l in ipairs(p.chart.lines)do if l.shown and l.thickness==2 then links=links+1 end end
+check('range-only points also connect with distinct dashed segments',links>2)
+local originalQuote=H.BuyQuote;H.BuyQuote=function()return {unit=100/3,total=100,quantity=3,kind='estimate'}end
+H:Refresh();check('displayed fractional unit price rounds upward like Auctionator',p.latest.text=='34')
+H.BuyQuote=originalQuote
 ''')
 checks=list(lua.globals().results.values());result={'passed':len(checks),'checks':checks}
-(ROOT.parent/'docs/auction-history-fix-2026-12-10/panel-results.json').write_text(json.dumps(result,indent=2)+'\n')
+(ROOT.parent/'docs/auction-buy-warning-2026-12-10'/'panel-results.json').write_text(json.dumps(result,indent=2)+'\n')
 print(json.dumps(result,indent=2))

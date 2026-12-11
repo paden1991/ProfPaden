@@ -1,6 +1,6 @@
 # ProfPaden
 
-WoW Forever, Interface 16001. Version 0.20.45-rc1 (release candidate).
+WoW Forever, Interface 16001. Version 0.20.46-rc1 (release candidate).
 
 ## Installation
 
@@ -8,11 +8,11 @@ Select Forever in WowUp, choose **Install from URL**, and enter `https://github.
 
 ## Auctionator price history
 
-A self-contained ProfPaden module records Auctionator observations and shows a compact 14-day graph when buying or selling. It displays daily averages, latest asking price, change and week-over-week movement. PadenMarket is not required. Available historical ranges are labeled; missing days stay blank.
+A self-contained ProfPaden module records Auctionator observations and shows a compact 14-day graph when buying or selling. It displays daily averages, latest asking price, change and week-over-week movement. PadenMarket is not required. Available historical ranges are labeled. All plotted points connect; dashed segments mark gaps and range-only dates without inventing observations.
 
-Settings > AddOns > **ProfPaden - Auction history** controls visibility and collapse. History builds as you scan while the addons are enabled.
+The graph also appears on the standard **Buy** page. Buying guidance compares your selected quantity or equipment listing with prior observed prices, highlighting prices at least 10% above the reference. It requires three observed prior days; sparse or stale history is labeled instead of guessed. Settings > AddOns > **ProfPaden - Auction history** controls visibility, collapse and warnings. History builds as you scan or search.
 
-[Graph attachment fix and visual references](docs/auction-history-fix-2026-12-10/README.md) � [History data verification](docs/auction-history-2026-12-09/README.md)
+[Buying warnings and connected graph QA](docs/auction-buy-warning-2026-12-10/README.md) · [History data verification](docs/auction-history-2026-12-09/README.md)
 
 ## Crate and writ companion
 
@@ -20,7 +20,7 @@ The ProfPaden release now includes **PadenCrates 0.5.1-rc1**. It appears separat
 
 Enable Auctionator and scan for prices. The **Supplies** tab beside Auctionator's tabs (or `/pcrates shop`) plans the missing items for carried crates and writs, combines shared requirements, deducts bag inventory once, and sends exact quantities to Auctionator for review. Confirm purchases there. Uncached writs use recorded requirements until quest data loads; the writ itself is excluded from materials. Crafting and quest turn-ins remain manual.
 
-[Companion instructions](PadenCrates/README.md) · [Checks and screenshots](docs/padencrates/README.md)
+[Companion instructions](PadenCrates/README.md) Â· [Checks and screenshots](docs/padencrates/README.md)
 
 ## Current package
 
