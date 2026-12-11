@@ -1,6 +1,6 @@
 {
   "addon": "ProfPaden",
-  "version": "0.20.44-rc1",
+  "version": "0.20.45-rc1",
   "interface": 16001,
   "files": [
     {
@@ -31691,8 +31691,8 @@
     },
     {
       "path": "AuctionHistoryPanel.lua",
-      "bytes": 13279,
-      "sha256": "e65cda69ec2a75b7343e3b09a06dc45027bde01dbf2cf9cec8b79041d66675aa",
+      "bytes": 14722,
+      "sha256": "6876e4fac724740ad934e5ae09529826ef3ba117208d36d3c11a78300d219cca",
       "external": false
     },
     {
@@ -31740,7 +31740,7 @@
     {
       "path": "Core.lua",
       "bytes": 11661,
-      "sha256": "9bc9b52500676515abaa60d12777d07d27b6c3c6f0d9322c5decc352c9779225",
+      "sha256": "c2d783a195a435cd5a16511d8319a4af062407187130f3fc01c9cea3d1b4f499",
       "external": false
     },
     {
@@ -32076,7 +32076,7 @@
     {
       "path": "ProfPaden.toc",
       "bytes": 2058,
-      "sha256": "5f5fc34ed7c926eca7496c09dcc2b6a071d7f617e64f402b0272bd2faa75f1d1",
+      "sha256": "c347b41afbebf1b2b793386464a0b2f82ef0c4d61eaa981033028d04456269cb",
       "external": false
     },
     {

@@ -16,10 +16,29 @@ end
 local function tip(b,value)
     GameTooltip:SetOwner(b,"ANCHOR_TOP");GameTooltip:SetText(value,1,1,1,1,true);GameTooltip:Show()
 end
+function H:AuctionParent()
+    return AuctionHouseFrame or AuctionFrame
+end
+function H:Frames()
+    local parent=self:AuctionParent()
+    -- parentKey frames need not have a global name in the game client.
+    local sell=parent and parent.AuctionatorSellingFrame or AuctionatorSellingFrame
+    local shopping=parent and parent.AuctionatorShoppingTabFrame or AuctionatorShoppingFrame
+    local commodity,item=AuctionatorBuyCommodityFrame,AuctionatorBuyItemFrame
+    if shopping and shopping.GetChildren and (not commodity or not item) then
+        for _,child in ipairs({shopping:GetChildren()}) do
+            if child.ResultsListing and child.IconAndName and child.BackButton then
+                if child.DetailsContainer then commodity=child
+                elseif child.BuyDialog then item=child end
+            end
+        end
+    end
+    return sell,commodity,item
+end
 function H:Selection()
-    local s=AuctionatorSellingFrame
+    local s,commodity,item=self:Frames()
     if s and s:IsVisible() and s.SaleItemFrame then return s.SaleItemFrame.itemInfo,"sell",s end
-    for _,f in ipairs({AuctionatorBuyCommodityFrame or false,AuctionatorBuyItemFrame or false}) do
+    for _,f in ipairs({commodity or false,item or false}) do
         if f and f:IsVisible() then return self.buyInfo,"buy",f end
     end
 end
@@ -136,10 +155,27 @@ end
 function H:Attach()
     if not self.db then return end
     self:RegisterOptions()
+    -- Start independently of Auctionator's frames: its AUCTION_HOUSE_SHOW
+    -- handler can create them after ours, without another ADDON_LOADED event.
+    -- A hidden auction house does no layout work; opening it retries safely.
+    if not self.driver then
+        local driver=CreateFrame("Frame");self.driver=driver
+        driver:SetScript("OnUpdate",function(_,elapsed)
+            H.elapsed=(H.elapsed or 0)+elapsed;if H.elapsed<.25 then return end;H.elapsed=0
+            local parent=H:AuctionParent()
+            if not parent or not parent:IsVisible() then return end
+            if H.panel then H.panel.toggle:SetEnabled(not InCombatLockdown()) end
+            if InCombatLockdown() then return end
+            if not H.panel then H:Attach() end
+            H:Refresh()
+        end)
+    end
+    if InCombatLockdown() then return end
     self:CoordinateLegacyPanel()
-    if self.panel or InCombatLockdown() then return end
-    local parent=AuctionHouseFrame or AuctionFrame
-    if not parent or not AuctionatorSellingFrame then return end
+    if self.panel then return end
+    local parent=self:AuctionParent()
+    local sell,commodity,item=self:Frames()
+    if not parent or not (sell or commodity or item) then return end
     local p=CreateFrame("Frame","ProfPadenAuctionHistoryPanel",parent,"BackdropTemplate");self.panel=p
     p:SetSize(520,158)
     p:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",edgeSize=12,insets={left=3,right=3,top=3,bottom=3}})
@@ -158,10 +194,6 @@ function H:Attach()
     p.growth=text(stats,"",0,70,150,nil,cream);p.growth:SetHeight(26)
     p.coverage=text(p.body,"",2,0,285,nil,muted);p.coverage:ClearAllPoints();p.coverage:SetPoint("BOTTOMLEFT",2,0)
     p.age=text(p.body,"",0,0,150,nil,muted);p.age:ClearAllPoints();p.age:SetPoint("BOTTOMRIGHT",0,0);p.age:SetJustifyH("RIGHT")
-    local driver=CreateFrame("Frame",nil,parent);driver:SetScript("OnUpdate",function(_,elapsed)
-        H.elapsed=(H.elapsed or 0)+elapsed;if H.elapsed<.25 then return end;H.elapsed=0
-        p.toggle:SetEnabled(not InCombatLockdown());H:Refresh()
-    end)
     p:SetScript("OnHide",function()GameTooltip:Hide()end);self:Refresh()
 end
 function H:RegisterOptions()

@@ -1,18 +1,13 @@
-# ProfPaden 0.20.44-rc1 — Auctionator price history
+# ProfPaden 0.20.45-rc1 � Auctionator graph attachment fix
 
-ProfPaden now records Auctionator price observations and displays a compact, collapsible 14-day chart inside its buying and selling panes. PadenMarket is not required.
+Fixes two attachment failure paths that could leave the 14-day price graph invisible: Auctionator frames created after ProfPaden handles auction-house opening, and frames exposed through their parent instead of global names.
 
-- Daily averages, latest price, percentage change and week-over-week movement; prices use gold, silver and copper.
-- Saved history is separated by region, ruleset/realm and faction. Equipment variants remain distinct. Missing days stay blank; available historical low/high ranges are labeled and excluded from averages.
-- Settings > AddOns > ProfPaden - Auction history controls visibility and collapse. Native Auctionator purchase/posting controls remain unchanged.
-- Includes the installed December profession refresh: 195 recipe corrections and 2,315 source relationships across 276 items, with qualified raid/skinning sources and cache migration.
-- Includes the existing disabled-button styling correction.
-- Updates the bundled PadenCrates companion to the tested 0.5.1-rc1 build already installed locally: notarization, Honored and Darkmoon planners, plus quantity-aware Darkmoon price estimates. This avoids shipping the older 0.2.1 companion over newer installations.
+- Retries attachment while the auction house is open; resolves Selling and both Buying panes through live frame references.
+- Keeps compact collapse/expand, original list restoration and combat deferral. PadenMarket remains optional.
+- Preserves existing price history, settings and price calculations. Bundled PadenCrates remains 0.5.1-rc1.
 
-Validation: 39 history checks passed; buy/sell selection, collapse, settings, persistence and optional PadenMarket coexistence were checked in UIForever. The PadenCrates build retains its 2,128-assertion QA results. Both packaged runtime folders are byte-verified against the tested installed versions.
+Validation: 23 panel regression checks, 39 history checks, and visual/interaction checks with installed Auctionator 359 in UIForever. Selling graph, Buying quote capture, collapse and unnamed-frame selection verified; zero Lua errors. The Selling screenshot uses isolated sample prices, removed before reload. Existing static media-path findings and simulator API gaps remain documented. Live-game confirmation remains pending.
 
-Limits: the simulator full-scan scenario stalled at 10%; offline full-scan capture tests passed, but live full-scan completion still needs in-game verification. Existing generated media-path static findings are unchanged. This is a release candidate.
+Install the asset ending in `-forever.zip`, then `/reload`. Select an item in Auctionator **Selling**, or open its offers in **Shopping**. The graph is beneath the item listings; generic search results without an item selected do not have a graph.
 
-Install the asset ending in `-forever.zip` through WowUp's Forever flavor, then reload WoW. Existing SavedVariables are preserved.
-
-[History QA and screenshots](docs/auction-history-2026-12-09/README.md) · [PadenCrates QA](docs/padencrates-0.5.1/QA-0.5.1.md)
+[QA and screenshots](https://github.com/paden1991/ProfPaden/tree/v0.20.45-rc1/docs/auction-history-fix-2026-12-10)

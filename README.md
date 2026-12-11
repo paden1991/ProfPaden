@@ -1,6 +1,6 @@
 # ProfPaden
 
-WoW Forever, Interface 16001. Version 0.20.44-rc1 (release candidate).
+WoW Forever, Interface 16001. Version 0.20.45-rc1 (release candidate).
 
 ## Installation
 
@@ -12,7 +12,7 @@ A self-contained ProfPaden module records Auctionator observations and shows a c
 
 Settings > AddOns > **ProfPaden - Auction history** controls visibility and collapse. History builds as you scan while the addons are enabled.
 
-[Verification and visual references](docs/auction-history-2026-12-09/README.md)
+[Graph attachment fix and visual references](docs/auction-history-fix-2026-12-10/README.md) · [History data verification](docs/auction-history-2026-12-09/README.md)
 
 ## Crate and writ companion
 
